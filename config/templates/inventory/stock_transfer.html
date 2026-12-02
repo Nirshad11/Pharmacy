@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+    <h4 class="mb-3">Inter-Branch Stock Transfer</h4>
+    <div class="card p-3 mb-4 shadow-sm">
+        <form method="POST" class="row g-3">
+            {% csrf_token %}
+            <div class="col-md-4">
+                <label class="form-label">Select Medicine (Source Branch)</label>
+                <select name="medicine_id" class="form-select" required>
+                    {% for m in medicines %}
+                        <option value="{{ m.id }}">{{ m.name }} ({{ m.branch.name|default:"No Branch" }} - Stock: {{ m.stock_quantity }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Destination Branch</label>
+                <select name="to_branch_id" class="form-select" required>
+                    {% for b in branches %}
+                        <option value="{{ b.id }}">{{ b.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Quantity</label>
+                <input type="number" name="quantity" class="form-control" min="1" required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Transfer Stock</button>
+            </div>
+        </form>
+    </div>
+
+    <h5>Transfer History</h5>
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Date</th>
+                <th>Medicine</th>
+                <th>From Branch</th>
+                <th>To Branch</th>
+                <th>Quantity</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in transfers %}
+            <tr>
+                <td>{{ t.transferred_at|date:"d M Y, h:i A" }}</td>
+                <td>{{ t.medicine_name }}</td>
+                <td>{{ t.from_branch.name }}</td>
+                <td>{{ t.to_branch.name }}</td>
+                <td>{{ t.quantity }} pcs</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center">No stock transfers yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
